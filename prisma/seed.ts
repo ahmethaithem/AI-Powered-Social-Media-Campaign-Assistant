@@ -1,8 +1,15 @@
 import bcrypt from "bcryptjs";
-import { PrismaClient } from "@prisma/client";
+import { config as loadEnv } from "dotenv";
+import { PrismaPg } from "@prisma/adapter-pg";
+import { PrismaClient } from "../generated/prisma/client";
+import { resolveDatabaseUrl } from "../lib/db/database-url";
 import { demoUser } from "../lib/demo-data";
 
-const prisma = new PrismaClient();
+loadEnv({ path: ".env" });
+loadEnv({ path: ".env.local", override: false });
+
+const adapter = new PrismaPg({ connectionString: resolveDatabaseUrl() });
+const prisma = new PrismaClient({ adapter });
 
 async function main() {
   const passwordHash = await bcrypt.hash(demoUser.password, 12);

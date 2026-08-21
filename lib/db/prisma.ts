@@ -1,25 +1,24 @@
-import { PrismaClient } from "@prisma/client";
 import { PrismaPg } from "@prisma/adapter-pg";
+import { PrismaClient } from "@/generated/prisma/client";
+import { resolveDatabaseUrl } from "./database-url";
 
 const globalForPrisma = globalThis as unknown as {
   prisma?: PrismaClient;
 };
 
-const databaseUrl =
-  process.env.DATABASE_URL ??
-  "postgresql://campaignpilot:campaignpilot@localhost:5432/campaignpilot?schema=public";
+function createPrismaClient() {
+  const adapter = new PrismaPg({ connectionString: resolveDatabaseUrl() });
 
-const adapter = new PrismaPg(databaseUrl);
-
-export const prisma =
-  globalForPrisma.prisma ??
-  new PrismaClient({
+  return new PrismaClient({
     adapter,
     log:
       process.env.NODE_ENV === "development"
         ? ["warn", "error"]
         : ["error"],
   });
+}
+
+export const prisma = globalForPrisma.prisma ?? createPrismaClient();
 
 if (process.env.NODE_ENV !== "production") {
   globalForPrisma.prisma = prisma;

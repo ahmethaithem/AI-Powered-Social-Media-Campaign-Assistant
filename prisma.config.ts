@@ -1,5 +1,9 @@
-import "dotenv/config";
-import { defineConfig, env } from "prisma/config";
+import { config as loadEnv } from "dotenv";
+import { defineConfig } from "prisma/config";
+import { resolveDatabaseUrl } from "./lib/db/database-url";
+
+loadEnv({ path: ".env" });
+loadEnv({ path: ".env.local", override: false });
 
 export default defineConfig({
   schema: "prisma/schema.prisma",
@@ -7,6 +11,6 @@ export default defineConfig({
     path: "prisma/migrations",
   },
   datasource: {
-    url: env("DATABASE_URL"),
+    url: resolveDatabaseUrl(),
   },
 });
