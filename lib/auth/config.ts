@@ -1,12 +1,14 @@
 import bcrypt from "bcryptjs";
 import type { NextAuthOptions } from "next-auth";
 import CredentialsProvider from "next-auth/providers/credentials";
+import { getAuthSecret } from "@/lib/auth/env";
 import { hasConfiguredDatabaseUrl } from "@/lib/db/database-url";
 import { prisma } from "@/lib/db/prisma";
 import { loginSchema } from "@/lib/validation/auth";
 import { demoUser } from "@/lib/demo-data";
 
 export const authOptions: NextAuthOptions = {
+  secret: getAuthSecret(),
   session: {
     strategy: "jwt",
   },

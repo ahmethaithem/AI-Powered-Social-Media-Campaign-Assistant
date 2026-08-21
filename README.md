@@ -162,6 +162,12 @@ The project is prepared for Vercel. Configure these environment variables in Ver
 
 Use Neon or Supabase for PostgreSQL. Run Prisma migrations before production traffic.
 
+For a portfolio demo without a production database, the seeded demo workspace
+can run with JWT sessions and local demo data. For any database-backed
+production deployment, set `DATABASE_URL` and a strong `NEXTAUTH_SECRET`.
+On Vercel, `NEXTAUTH_URL` should be the deployed HTTPS URL if configured; do
+not leave it set to `http://localhost:3000`.
+
 ## Future Improvements
 
 - Organization workspaces and team roles
