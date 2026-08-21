@@ -1,0 +1,173 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Platform {
+  INSTAGRAM
+  TIKTOK
+  FACEBOOK
+  LINKEDIN
+  X_TWITTER
+}
+
+enum CampaignObjective {
+  BRAND_AWARENESS
+  ENGAGEMENT
+  LEAD_GENERATION
+  SALES
+  WEBSITE_TRAFFIC
+  PRODUCT_LAUNCH
+  EVENT_PROMOTION
+}
+
+enum BrandVoice {
+  PROFESSIONAL
+  FRIENDLY
+  LUXURY
+  CASUAL
+  BOLD
+  EDUCATIONAL
+  INSPIRATIONAL
+  HUMOROUS
+}
+
+enum CampaignStatus {
+  DRAFT
+  GENERATED
+  ARCHIVED
+}
+
+model User {
+  id            String           @id @default(uuid())
+  name          String
+  email         String           @unique
+  passwordHash  String?
+  image         String?
+  brands        Brand[]
+  campaigns     Campaign[]
+  templates     Template[]
+  preferences   UserPreference?
+  activityLogs  ActivityLog[]
+  createdAt     DateTime         @default(now())
+  updatedAt     DateTime         @updatedAt
+}
+
+model Brand {
+  id                 String     @id @default(uuid())
+  userId             String
+  user               User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name               String
+  industry           String
+  website            String?
+  description        String
+  targetAudience     String
+  brandVoice         BrandVoice
+  primaryProduct     String
+  uniqueSellingPoint String
+  preferredPlatforms Platform[]
+  language           String     @default("English")
+  campaigns          Campaign[]
+  createdAt          DateTime   @default(now())
+  updatedAt          DateTime   @updatedAt
+
+  @@index([userId])
+}
+
+model Campaign {
+  id                  String             @id @default(uuid())
+  userId              String
+  user                User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  brandId             String?
+  brand               Brand?             @relation(fields: [brandId], references: [id], onDelete: SetNull)
+  name                String
+  productOrService    String
+  productDescription  String
+  platform            Platform
+  objective           CampaignObjective
+  targetAudience      String
+  ageRange            String
+  gender              String
+  location            String
+  interests           String
+  painPoints          String
+  tone                BrandVoice
+  contentLength       String
+  language            String
+  captionVariants     Int                @default(1)
+  includeEmojis       Boolean            @default(false)
+  status              CampaignStatus     @default(DRAFT)
+  generatedCampaign   GeneratedCampaign?
+  createdAt           DateTime           @default(now())
+  updatedAt           DateTime           @updatedAt
+
+  @@index([userId])
+  @@index([brandId])
+}
+
+model GeneratedCampaign {
+  id                       String   @id @default(uuid())
+  campaignId               String   @unique
+  campaign                 Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  campaignTitle            String
+  campaignSummary          String
+  marketingAngle           String
+  targetAudienceInsight    String
+  captions                 Json
+  hashtags                 Json
+  callsToAction            Json
+  contentIdeas             Json
+  visualSuggestions        Json
+  postingRecommendations   Json
+  campaignTips             Json
+  createdAt                DateTime @default(now())
+  updatedAt                DateTime @updatedAt
+}
+
+model Template {
+  id               String            @id @default(uuid())
+  userId           String?
+  user             User?             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name             String
+  category         String
+  description      String
+  platform         Platform
+  objective        CampaignObjective
+  tone             BrandVoice
+  contentLength    String
+  suggestedProduct String
+  isSystem         Boolean           @default(false)
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+
+  @@index([userId])
+}
+
+model UserPreference {
+  id                   String   @id @default(uuid())
+  userId               String   @unique
+  user                 User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  defaultPlatform      Platform @default(INSTAGRAM)
+  defaultTone          BrandVoice @default(PROFESSIONAL)
+  defaultLanguage      String   @default("English")
+  defaultCaptionLength String   @default("Medium")
+  includeEmojis        Boolean  @default(false)
+  theme                String   @default("system")
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+}
+
+model ActivityLog {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  action    String
+  subject   String
+  metadata  Json?
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}
