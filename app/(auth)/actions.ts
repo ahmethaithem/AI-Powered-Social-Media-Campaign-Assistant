@@ -1,6 +1,7 @@
 "use server";
 
 import bcrypt from "bcryptjs";
+import { hasConfiguredDatabaseUrl } from "@/lib/db/database-url";
 import { prisma } from "@/lib/db/prisma";
 import { registerSchema } from "@/lib/validation/auth";
 
@@ -31,7 +32,7 @@ export async function registerUser(
     };
   }
 
-  if (!process.env.DATABASE_URL) {
+  if (!hasConfiguredDatabaseUrl()) {
     return {
       message:
         "Database is not configured in this demo environment. Use the demo login, or add DATABASE_URL to enable registration.",

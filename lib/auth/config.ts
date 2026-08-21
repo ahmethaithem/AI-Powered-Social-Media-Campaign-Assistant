@@ -1,6 +1,7 @@
 import bcrypt from "bcryptjs";
 import type { NextAuthOptions } from "next-auth";
 import CredentialsProvider from "next-auth/providers/credentials";
+import { hasConfiguredDatabaseUrl } from "@/lib/db/database-url";
 import { prisma } from "@/lib/db/prisma";
 import { loginSchema } from "@/lib/validation/auth";
 import { demoUser } from "@/lib/demo-data";
@@ -40,7 +41,7 @@ export const authOptions: NextAuthOptions = {
           };
         }
 
-        if (!process.env.DATABASE_URL) {
+        if (!hasConfiguredDatabaseUrl()) {
           return null;
         }
 
